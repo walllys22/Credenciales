@@ -1,5 +1,5 @@
 .credential-selector{display:flex;align-items:center;gap:14px;padding:16px 20px;margin-bottom:22px}.credential-selector .form-select{max-width:580px;flex:1}.credential-selector .form-label{flex-shrink:0}.credential-sheet{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:0 0 24px}.credential-side{width:62mm;max-width:100%;break-inside:avoid}.credential-side-label{text-align:center;font-family:Calibri,'Segoe UI',Arial,sans-serif;font-weight:400;font-size:18px;margin:0 0 8px;color:#222}/* Complete artwork with data placed in its reserved areas. */
-.credential-card{position:relative;box-sizing:border-box;width:62mm;height:100mm;max-width:100%;background:#fcfaf3;border:1px solid #9badc9;border-radius:5mm;overflow:hidden;font-family:Calibri,'Segoe UI',Arial,sans-serif;box-shadow:0 2px 6px #29405c14;color:#171717}
+.credential-card{position:relative;box-sizing:border-box;width:62mm;height:100mm;max-width:100%;background:#fcfaf3;border:1px solid #000;border-radius:5mm;overflow:hidden;font-family:Calibri,'Segoe UI',Arial,sans-serif;box-shadow:none;color:#171717}
 .credential-template{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .credential-card-content{position:absolute;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
 .credential-photo{display:block;object-fit:cover;background:#e9eef5}
@@ -80,7 +80,7 @@
 [data-credential-zoom]{cursor:zoom-in}
 [data-credential-zoom][aria-expanded="true"]{cursor:zoom-out}
 [data-credential-zoom]:focus-visible{outline:3px solid #3974ce;outline-offset:4px}
-.credential-zoom{position:fixed;z-index:1060;box-sizing:content-box;border:4px solid #fff;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 12px 35px #0f172a40}
+.credential-zoom{position:fixed;z-index:1060;box-sizing:content-box;border:4px solid #fff;border-radius:16px;overflow:hidden;background:#fff;box-shadow:none}
 .credential-zoom[hidden]{display:none}
 .credential-zoom .credential-card{margin:0;max-width:none;box-shadow:none;cursor:default}
 @media print{.credential-zoom{display:none!important}[data-credential-zoom]{outline:0!important;cursor:default}}

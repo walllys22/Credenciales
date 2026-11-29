@@ -393,7 +393,7 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
 - GET `/inscripciones/{inscripcion}/credencial` utiliza la inscripción exacta.
 - `CredencialController` genera QR SVG con bacon-qr-code y fondo transparente.
 - Vista `resources/views/personas/vercred.blade.php`, parcial `personas/ficha.blade.php`.
-- CSS `public/css/credenciales.css`; JS `public/js/credenciales.js`.
+- CSS `public/css/credenciales.css`; JS `public/js/credenciales.js`. Las tarjetas de la vista usan borde negro de 1 px y no muestran sombra, también al ampliarlas.
 - Los valores de nombre, cargo, grado y CI del anverso aumentaron 2 pt respecto
   de su base de 10 px (`calc(10px + 2pt)`). Debajo de la foto se muestra país y
   bandera local pequeña. Ese conjunto se amplió después un 30 %: texto 11,7 px,
@@ -413,6 +413,14 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
   `storage/app/private/credencial-tunnel/active.json`; valida el origen HTTP/HTTPS.
 - Las fotos y las imágenes de evento privadas se sirven mediante controladores.
 - Las respuestas de gestión y documentos llevan Cache-Control private, no-store.
+
+### 29/11/2026: borde fino sin sombra en credenciales
+
+Las tarjetas de credencial usan un borde negro de 1 px y no tienen sombra en
+pantalla ni en la ampliación; se conservan sus esquinas y medidas. La vista por
+lotes comparte el estilo. El PDF de lotes usa su propia plantilla y no se modificó.
+Archivos: `public/css/credenciales.css` y `certificado.md`.
+Verificación: `git diff --check` correcto. No se ejecutaron pruebas automatizadas por ser un ajuste visual CSS; sin revisión visual interactiva ni impresión física.
 
 ### 19/11/2026: país en la ficha de verificación
 
