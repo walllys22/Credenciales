@@ -44,10 +44,15 @@ class CredencialController extends Controller
             'inscripciones' => 'required|array|min:2|max:500',
             'inscripciones.*' => 'required|integer|distinct|exists:inscripciones,id',
         ]);
-        $inscripciones = Inscripcion::with(['persona.grado', 'persona.pais', 'evento'])
+        $inscripciones = Inscripcion::with(['persona.grado', 'persona.pais', 'evento.grados', 'pagos'])
             ->where('evento_id', $datos['evento_id'])->whereIn('id', $datos['inscripciones'])->get()->keyBy('id');
         if ($inscripciones->count() !== count($datos['inscripciones'])) {
             throw \Illuminate\Validation\ValidationException::withMessages(['inscripciones' => 'Las inscripciones deben pertenecer al evento seleccionado.']);
+        }
+        $pendientes = $inscripciones->filter(fn ($inscripcion) => !$inscripcion->permiteImprimir());
+        if ($pendientes->isNotEmpty()) {
+            $nombres = $pendientes->map(fn ($inscripcion) => $inscripcion->persona->nombre_completo)->implode(', ');
+            throw \Illuminate\Validation\ValidationException::withMessages(['inscripciones' => 'No se pueden imprimir credenciales con saldo pendiente: '.$nombres.'.']);
         }
         $credenciales = collect($datos['inscripciones'])->map(function ($id) use ($inscripciones) {
             $inscripcion = $inscripciones[$id];
@@ -96,6 +101,13 @@ class CredencialController extends Controller
 
     private function render(Persona $persona, ?Inscripcion $inscripcion)
     {
+        if ($inscripcion) {
+            $inscripcion->loadMissing(['persona.grado', 'evento.grados', 'pagos']);
+            if (!$inscripcion->permiteImprimir()) {
+                return redirect()->route('inscripciones.index', ['evento_id' => $inscripcion->evento_id])
+                    ->with('error', 'No se puede imprimir la credencial: el participante tiene saldo pendiente.');
+            }
+        }
         $qr = null;
         $verificacionUrl = null;
         if ($inscripcion) {

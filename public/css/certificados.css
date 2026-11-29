@@ -6,15 +6,6 @@
 .certificate{position:relative;container-type:inline-size;aspect-ratio:296 / 211;width:100%;min-width:620px;margin:0;color:#111;background:#fff;box-shadow:0 3px 12px #0002}
 /* La plantilla cubre toda la caja del certificado, sin desbordarse. */
 .certificate-template{position:absolute;top:0;left:0;display:block;width:100%;height:100%;object-fit:fill}
-.certificate-signature{
-    position:absolute;
-    /* Posición de la firma sobre el certificado: left desplaza horizontalmente. */
-    left:59%;
-    /* Posición vertical de la firma: aumenta top para bajarla o redúcelo para subirla. */
-    top:78%;
-    width:16%;
-    height:auto
-}
 .certificate-recipient{
     position:absolute;
     /* Posición del nombre: top lo mueve verticalmente y left horizontalmente. */

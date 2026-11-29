@@ -59,7 +59,7 @@
         <tbody>
 @forelse($inscripciones as $inscripcion)
 <tr>
-    <td><input type="checkbox" class="seleccionar-credencial" value="{{ $inscripcion->id }}" aria-label="Seleccionar a {{ $inscripcion->persona->nombre_completo }}"></td>
+    <td><input type="checkbox" @disabled(!$inscripcion->permiteImprimir()) title="{{ $inscripcion->permiteImprimir() ? 'Seleccionar para impresión' : 'Saldo pendiente' }}" class="seleccionar-credencial" value="{{ $inscripcion->id }}" aria-label="Seleccionar a {{ $inscripcion->persona->nombre_completo }}"></td>
     <td>
         <div class="person-cell">@include('personas.photo', ['persona' => $inscripcion->persona])<div>
             <strong>{{ $inscripcion->persona->nombre_completo }}</strong>
@@ -86,8 +86,12 @@
             <button type="button" class="btn action-button btn-project" data-action-style="view" data-bs-toggle="modal" data-bs-target="#ver-participante-{{ $inscripcion->id }}" title="Ver participante" aria-label="Ver todos los datos de {{ $inscripcion->persona->nombre_completo }}"><i class="fa-solid fa-eye" aria-hidden="true"></i><span class="button-label">Ver participante</span></button>
             <a class="btn action-button btn-success btn-project" href="{{ route('inscripciones.pagos.create', $inscripcion) }}" title="Agregar pago" aria-label="Agregar pago de {{ $inscripcion->persona->nombre_completo }} para {{ $inscripcion->evento->nombre }}" data-action-style="payment"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i><span class="button-label">Agregar pago</span></a>
             @endif
+            @if($inscripcion->permiteImprimir())
             <a class="btn action-button btn-warning btn-project" href="{{ route('inscripciones.credencial', $inscripcion) }}" title="Credencial" aria-label="Credencial de {{ $inscripcion->persona->nombre_completo }} para {{ $inscripcion->evento->nombre }}" data-action-style="credential"><i class="fa-solid fa-id-badge" aria-hidden="true"></i><span class="button-label">Credencial</span></a>
             <a class="btn action-button action-delete btn-project" href="{{ route('inscripciones.certificado', $inscripcion) }}" title="Certifica" aria-label="Certifica a {{ $inscripcion->persona->nombre_completo }}" data-action-style="certificate"><img src="{{ asset('images/diploma.png') }}" width="21" height="21" alt=""><span class="button-label">Certifica</span></a>
+            @else
+            <span class="text-secondary small">Impresión bloqueada: saldo pendiente</span>
+            @endif
             @if(auth()->user()->isSuperAdmin())
             <a class="btn action-button action-edit btn-project" href="{{ route('inscripciones.edit', $inscripcion) }}" title="Editar" aria-label="Editar inscripción de {{ $inscripcion->persona->nombre_completo }}" data-action-style="edit"><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="button-label">Editar</span></a>
             <form id="eliminar-inscripcion-{{ $inscripcion->id }}" method="POST" action="{{ route('inscripciones.destroy', $inscripcion) }}">

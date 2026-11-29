@@ -114,16 +114,22 @@ superadmin activo; las operaciones críticas usan transacción y bloqueo.
 - Si el grado normalizado es DAN, antepone `Sensei ` al nombre completo.
 - Vista: `resources/views/inscripciones/vercert.blade.php`.
 - Plantilla: `public/images/Certificado.png`. Fuente: `public/fonts/agnesa-kyoto.ttf`.
-- `public/images/FirmaRenshi.png` se superpone de forma proporcional sobre el
-  nombre de Roberto Zabala Atipobo, tanto en pantalla como en impresión. El
-  archivo original se conserva y su URL se versiona por fecha de modificación.
-  Su posición vertical se ajusta con `top:78%` en `.certificate-signature`.
+- La firma de Roberto no se superpone; su nombre y grado permanecen en la plantilla.
 - CSS: `public/css/certificados.css`. Nombre en top 47%, left 21%, width 58%;
   tamaño impreso 22 pt, alineado a la izquierda. La vista previa escala el nombre y muestra la plantilla ajustada a toda la caja.
 - Impresión: hoja horizontal de 296 × 211 mm y área fija de una página, sin margen CSS. La caja y la imagen ocupan el 100 % de esa área; la imagen se adapta a la proporción de la hoja.
   Márgenes físicos y calidad final dependen del controlador de impresora.
 - `public/js/certificados.js` espera fuentes e imágenes antes de window.print().
 - No se genera un PDF persistido ni se registra entrega al imprimir.
+
+### 29/11/2026: retirada de la firma del certificado
+
+Se retiró la imagen superpuesta de la firma y su estilo. El nombre y el grado
+permanecen en la plantilla original, que no se modificó. Archivos:
+`resources/views/inscripciones/vercert.blade.php`, `public/css/certificados.css`,
+`tests/Feature/CertificadoTest.php` y `certificado.md`.
+
+Verificación: `git diff --check` correcto. Se inició `CertificadoTest`, pero no produjo resultado y se interrumpió; no se realizó revisión visual ni impresión física.
 
 ### 19/11/2026: certificado a página completa en una hoja
 

@@ -24,7 +24,7 @@ class CertificadoTest extends TestCase
         $this->get(route('inscripciones.certificado', $inscripcion))->assertOk()->assertViewIs('inscripciones.vercert')
             ->assertViewHas('nombreCertificado', 'Sensei Walter Landivar Limpias')
             ->assertSee('Sensei Walter Landivar Limpias')->assertSee($inscripcion->evento->nombre)
-            ->assertSee('images/Certificado.png', false)
+            ->assertSee('images/Certificado.png', false)->assertDontSee('FirmaRenshi.png', false)
             ->assertSee('fonts/agnesa-kyoto.ttf', false)->assertSee('print-certificate');
         $this->get('/inscripciones/999999/certificado')->assertNotFound();
     }

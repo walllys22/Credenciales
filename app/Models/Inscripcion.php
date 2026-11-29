@@ -35,6 +35,16 @@ class Inscripcion extends Model
         }
         return [$pagado, $descuento];
     }
+    public function saldoPendiente(): BigDecimal
+    {
+        [$pagado, $descuento] = $this->totalesPagos();
+        $saldo = BigDecimal::of($this->tarifa())->minus($pagado)->minus($descuento);
+        return $saldo->isNegative() ? BigDecimal::zero() : $saldo;
+    }
+    public function permiteImprimir(): bool
+    {
+        return $this->saldoPendiente()->toScale(2, RoundingMode::HalfUp)->isZero();
+    }
     public function evento() { return $this->belongsTo(Evento::class); }
     public function persona() { return $this->belongsTo(Persona::class); }
     public function pagos() { return $this->hasMany(Pago::class); }

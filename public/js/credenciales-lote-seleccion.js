@@ -9,9 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let selected = new Set();
     try { selected = new Set(JSON.parse(sessionStorage.getItem(key) || '[]')); } catch (_) { /* Storage may be unavailable. */ }
     function update() {
+        boxes.filter(box => box.disabled).forEach(box => selected.delete(box.value));
+        const eligible = boxes.filter(box => !box.disabled);
         boxes.forEach(box => { box.checked = selected.has(box.value); });
-        all.checked = boxes.length > 0 && boxes.every(box => box.checked);
-        all.indeterminate = boxes.some(box => box.checked) && !all.checked;
+        all.checked = eligible.length > 0 && eligible.every(box => box.checked);
+        all.indeterminate = eligible.some(box => box.checked) && !all.checked;
         fields.replaceChildren();
         selected.forEach(id => {
             const input = document.createElement('input');
@@ -26,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
         update();
     }));
     all.addEventListener('change', () => {
-        boxes.forEach(box => { if (all.checked) selected.add(box.value); else selected.delete(box.value); });
+        boxes.filter(box => !box.disabled).forEach(box => { if (all.checked) selected.add(box.value); else selected.delete(box.value); });
         update();
     });
     document.getElementById('limpiar-seleccion-lote').addEventListener('click', () => { selected.clear(); update(); });
