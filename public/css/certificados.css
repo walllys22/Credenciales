@@ -3,7 +3,7 @@
 }
 @font-face{font-family:'Agnesa Kyoto';src:url('../fonts/agnesa-kyoto.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
 .certificate-stage{width:100%;max-width:1000px;margin:0 auto;overflow-x:auto}
-.certificate{position:relative;container-type:inline-size;aspect-ratio:296 / 211;width:100%;min-width:620px;margin:0;color:#111;background:#fff;box-shadow:0 3px 12px #0002}
+.certificate{position:relative;container-type:inline-size;aspect-ratio:269.4 / 205.9;width:100%;min-width:620px;margin:0;color:#111;background:#fff;box-shadow:0 3px 12px #0002}
 /* La plantilla cubre toda la caja del certificado, sin desbordarse. */
 .certificate-template{position:absolute;top:0;left:0;display:block;width:100%;height:100%;object-fit:fill}
 .certificate-recipient{
@@ -35,15 +35,15 @@
 }
 /* Archivo de ajustes: public/css/certificados.css.
    Hoja horizontal: primer valor = ancho; segundo = alto, ambos en milímetros. */
-@page{size:296mm 211mm;margin:0}
+@page{size:279.4mm 215.9mm;margin:5mm}
 @media print{
     html,body{margin:0!important;padding:0!important;background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
     .sidebar,.topbar,.page-heading,.content-footer,.alert{display:none!important}
     .app-shell,.main-shell,body.sidebar-collapsed .main-shell{display:block!important;margin:0!important;min-height:0!important;width:auto!important}
     #main-content{padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
-    /* El área fija ocupa únicamente la página y evita contenido en una segunda hoja. */
+    /* El área fija ocupa la zona imprimible dentro de los márgenes de página. */
     .certificate-stage{position:fixed;inset:0;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;display:flex;align-items:center;justify-content:center;overflow:hidden!important}
-    /* El certificado y su imagen llenan el área de la página. */
+    /* El certificado y su imagen llenan la zona dentro de los márgenes. */
     .certificate{
         width:100%!important;
         height:100%!important;

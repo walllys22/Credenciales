@@ -75,4 +75,39 @@ class SaldoEnDolaresTest extends AuthenticatedTestCase
         $this->get($url)->assertOk()->assertViewHas('saldoPendiente', '0.00');
         $this->post($url, ['moneda' => 'BOB', 'monto' => '100', 'fecha' => '2026-01-01'])->assertSessionHasErrors('moneda');
     }
+    public function test_impresion_exige_saldo_cero_en_rutas_individuales_y_lote(): void
+    {
+        $pendiente = $this->crearInscripcion();
+        $otraPersona = Persona::create(['primer_nombre' => 'Ana', 'primer_apellido' => 'Invitada', 'sexo' => 'Femenino', 'grado_id' => $pendiente->persona->grado_id]);
+        $gratuita = Inscripcion::create(['persona_id' => $otraPersona->id, 'evento_id' => $pendiente->evento_id, 'cargo' => 'Invitado', 'invitado_sin_costo' => true]);
+        $datos = ['evento_id' => $pendiente->evento_id, 'inscripciones' => [$pendiente->id, $gratuita->id]];
+        $this->get(route('inscripciones.certificado', $pendiente))->assertRedirect()->assertSessionHas('error');
+        $this->get(route('inscripciones.credencial', $pendiente))->assertRedirect()->assertSessionHas('error');
+        $this->get(route('personas.credencial', [$pendiente->persona, 'inscripcion' => $pendiente->id]))->assertRedirect()->assertSessionHas('error');
+        $this->post(route('inscripciones.credenciales-lote'), $datos)->assertSessionHasErrors('inscripciones');
+        $this->post(route('inscripciones.credenciales-lote'), $datos + ['pdf' => 1])->assertSessionHasErrors('inscripciones');
+        $this->get(route('inscripciones.index', ['evento_id' => $pendiente->evento_id]))->assertSee('Impresión bloqueada: saldo pendiente');
+        $pendiente->pagos()->create(['moneda' => 'USD', 'monto' => '40', 'monto_original' => '40', 'descuento_usd' => '10', 'fecha' => '2026-01-01']);
+        $this->get(route('inscripciones.certificado', $pendiente))->assertOk();
+        $this->get(route('inscripciones.credencial', $pendiente))->assertOk();
+        $this->get(route('personas.credencial', [$pendiente->persona, 'inscripcion' => $pendiente->id]))->assertOk();
+        $this->post(route('inscripciones.credenciales-lote'), $datos)->assertOk();
+        $this->post(route('inscripciones.credenciales-lote'), $datos + ['pdf' => 1])->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+    public function test_impresion_se_bloquea_desde_un_dolar_de_saldo(): void
+    {
+        $inscripcion = $this->crearInscripcion();
+        $invitado = $this->crearInscripcion();
+        $invitado->update(['invitado_sin_costo' => true]);
+        $invitado->update(['evento_id' => $inscripcion->evento_id]);
+        $pago = $inscripcion->pagos()->create(['moneda' => 'USD', 'monto' => '49', 'monto_original' => '49', 'fecha' => '2026-01-01']);
+        $lote = ['evento_id' => $inscripcion->evento_id, 'inscripciones' => [$inscripcion->id, $invitado->id]];
+        $this->get(route('inscripciones.certificado', $inscripcion))->assertRedirect();
+        $this->get(route('inscripciones.credencial', $inscripcion))->assertRedirect();
+        $this->post(route('inscripciones.credenciales-lote'), $lote)->assertSessionHasErrors('inscripciones');
+        $pago->update(['monto' => '49.01', 'monto_original' => '49.01']);
+        $this->get(route('inscripciones.certificado', $inscripcion))->assertOk();
+        $this->get(route('inscripciones.credencial', $inscripcion))->assertOk();
+        $this->post(route('inscripciones.credenciales-lote'), $lote)->assertOk();
+    }
 }

@@ -15,7 +15,7 @@ class CertificadoTest extends TestCase
         $grado = Grado::firstOrCreate(['nombre' => $gradoNombre]);
         $persona = Persona::create(['primer_nombre' => 'Walter', 'primer_apellido' => 'Landivar', 'segundo_apellido' => 'Limpias', 'documento_identidad' => $documento, 'sexo' => 'Masculino', 'telefono' => '72841511', 'grado_id' => $grado->id]);
         $evento = Evento::create(['nombre' => 'Seminario Internacional Shorin Ryu Shorinkan - Karate & Kobudo', 'fecha_inicio' => '2026-12-02', 'fecha_final' => '2026-12-05', 'lugar' => 'Coliseo La Pampita', 'ciudad' => 'Trinidad, Beni']);
-        return Inscripcion::create(['persona_id' => $persona->id, 'evento_id' => $evento->id, 'cargo' => 'Participante']);
+        return Inscripcion::create(['persona_id' => $persona->id, 'evento_id' => $evento->id, 'cargo' => 'Participante', 'invitado_sin_costo' => true]);
     }
 
     public function test_dan_certificate_uses_sensei_and_data_from_selected_registration(): void

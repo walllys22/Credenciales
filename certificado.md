@@ -117,10 +117,49 @@ superadmin activo; las operaciones críticas usan transacción y bloqueo.
 - La firma de Roberto no se superpone; su nombre y grado permanecen en la plantilla.
 - CSS: `public/css/certificados.css`. Nombre en top 47%, left 21%, width 58%;
   tamaño impreso 22 pt, alineado a la izquierda. La vista previa escala el nombre y muestra la plantilla ajustada a toda la caja.
-- Impresión: hoja horizontal de 296 × 211 mm y área fija de una página, sin margen CSS. La caja y la imagen ocupan el 100 % de esa área; la imagen se adapta a la proporción de la hoja.
+- Impresión: carta horizontal de 279,4 × 215,9 mm, con márgenes CSS de 5 mm por lado. La caja y la imagen ocupan el área interior de 269,4 × 205,9 mm; la vista previa usa esa misma proporción.
   Márgenes físicos y calidad final dependen del controlador de impresora.
 - `public/js/certificados.js` espera fuentes e imágenes antes de window.print().
 - No se genera un PDF persistido ni se registra entrega al imprimir.
+
+### 29/11/2026: certificado en carta horizontal
+
+Se configuró papel carta horizontal de 279,4 × 215,9 mm con márgenes de 5 mm
+por lado y área de certificado de 269,4 × 205,9 mm. La vista previa refleja la
+proporción del área impresa y se mantiene el nombre en su posición relativa.
+Archivos: `public/css/certificados.css` y `certificado.md`.
+Verificaciones de esta tarea: Edge sin interfaz generó un PDF de prueba de una página carta horizontal (792 × 612 puntos); `git diff --check` correcto. La prueba utilizó una página de ejemplo, sin sesión real ni revisión visual. La calidad alta debe seleccionarse en
+las propiedades de la impresora; CSS no controla esa opción. Los márgenes físicos
+y la escala del navegador o controlador pueden modificar el resultado; queda
+pendiente comprobarlo en la impresora y no se ha desplegado al servidor.
+
+### 29/11/2026: umbral de bloqueo de impresión
+
+Por solicitud del usuario, se permite imprimir con saldo inferior a USD 1 y se
+bloquea desde USD 1 inclusive, usando el saldo calculado sin redondeo. El mismo
+método controla certificado, credenciales individuales y lotes. Archivos:
+`app/Models/Inscripcion.php`, `tests/Feature/SaldoEnDolaresTest.php` y `certificado.md`.
+Verificaciones de esta modificación: 2 pruebas dirigidas aprobadas (25 aserciones), incluidas las fronteras USD 1,00 y USD 0,99; sintaxis PHP y `git diff --check` correctos. Sin despliegue ni impresión física.
+
+### 29/11/2026: impresión sujeta al saldo de la inscripción
+
+Certificados y credenciales individuales, así como la vista y el PDF de lotes,
+bloquean saldos pendientes de USD 1 o más en la inscripción del evento. El
+servidor recalcula tarifa, pagos y descuentos con el tipo de cambio vigente y
+compara el saldo sin redondearlo; los pagos excedentes se tratan como saldo cero. Los invitados gratuitos también pueden imprimir.
+El listado oculta los accesos y deshabilita la selección de quienes alcanzan ese límite;
+un lote con cualquier inscripción que alcanza ese límite se rechaza e identifica a las personas.
+El servidor vuelve a comprobar las selecciones guardadas entre páginas. Las URL de
+verificación pública de credenciales ya emitidas siguen funcionando. Archivos:
+`app/Models/Inscripcion.php`, `app/Http/Controllers/CertificadoController.php`,
+`app/Http/Controllers/CredencialController.php`, `resources/views/inscripciones/index.blade.php`,
+`public/js/credenciales-lote-seleccion.js`, `tests/Feature/SaldoEnDolaresTest.php`,
+`tests/Feature/CertificadoTest.php` y `certificado.md`.
+
+Verificaciones: 20 pruebas de certificados, credenciales y saldo aprobadas (202 aserciones); sintaxis PHP y JavaScript, compilación y limpieza Blade y `git diff --check` correctos. Sin revisión visual interactiva ni impresión física;
+no se desplegó al servidor. Si faltan datos para convertir importes históricos,
+se mantiene la limitación existente del cálculo de saldo y debe configurarse el
+tipo de cambio. Una página o PDF ya generado no puede revocarse desde el servidor.
 
 ### 29/11/2026: retirada de la firma del certificado
 
