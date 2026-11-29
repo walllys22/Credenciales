@@ -42,11 +42,12 @@
     letter-spacing:.4px;
     margin:0 0 2mm
 }
-/* QR ampliado de 30 mm a 33 mm para facilitar su lectura. Ajustar width y height juntos. */
+/* El QR se amplía un 30 % sin desplazar los demás elementos. */
 .credential-qr{
     display:block;
     width:33mm;
     height:33mm;
+    transform:scale(1.3);
     /* Sube el QR 2 mm y elimina el margen inferior negativo que tapaba el texto. */
     margin:-6mm auto 0;
     /* Fondo transparente para mostrar el diseño de la credencial. */

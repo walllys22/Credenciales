@@ -391,7 +391,7 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
 ## Credenciales, ficha y QR público
 
 - GET `/inscripciones/{inscripcion}/credencial` utiliza la inscripción exacta.
-- `CredencialController` genera QR SVG con bacon-qr-code y fondo transparente.
+- `CredencialController` genera QR SVG con bacon-qr-code y fondo transparente. En la vista de credencial el QR se amplía visualmente un 30 % sin desplazar el resto; el PDF de lote conserva su plantilla independiente.
 - Vista `resources/views/personas/vercred.blade.php`, parcial `personas/ficha.blade.php`.
 - CSS `public/css/credenciales.css`; JS `public/js/credenciales.js`. Las tarjetas de la vista usan borde negro de 1 px y no muestran sombra, también al ampliarlas.
 - Los valores de nombre, cargo, grado y CI del anverso aumentaron 2 pt respecto
@@ -413,6 +413,16 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
   `storage/app/private/credencial-tunnel/active.json`; valida el origen HTTP/HTTPS.
 - Las fotos y las imágenes de evento privadas se sirven mediante controladores.
 - Las respuestas de gestión y documentos llevan Cache-Control private, no-store.
+
+### 29/11/2026: QR de credencial ampliado
+
+El QR del reverso en la vista de navegador se amplió visualmente un 30 %
+mediante escala centrada, sin desplazar los demás elementos. La vista individual
+ y la vista por lotes comparten este estilo; el PDF de lotes conserva su plantilla
+independiente. Archivos: `public/css/credenciales.css` y `certificado.md`.
+Verificaciones: `git diff --check` correcto. Sin revisión visual interactiva ni
+impresión física; no se ejecutaron pruebas automatizadas por ser un cambio CSS
+visual y reversible. Comprobar que el QR no se superponga con textos al imprimir.
 
 ### 29/11/2026: borde fino sin sombra en credenciales
 
