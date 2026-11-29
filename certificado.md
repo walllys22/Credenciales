@@ -299,7 +299,7 @@ entre 2 y 500 inscripciones distintas del evento; el servidor valida existencia,
 unicidad y pertenencia. La vista se abre en la misma pestaña y permite volver al
 listado del evento. Agrupa hasta dos inscritos por hoja vertical de 210 × 294 mm; cada fila contiene anverso y reverso de 93 × 126 mm, con QR
 firmados individuales. También está disponible para el rol impresiones. Los flujos
-individuales no se modificaron. Sin almacenamiento del navegador, la selección sólo
+individuales usan ahora las mismas medidas de impresión. Sin almacenamiento del navegador, la selección sólo
 permanece en la página actual; si se elimina una inscripción seleccionada, debe
 limpiarse o corregirse la selección.
 
@@ -392,7 +392,7 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
 
 - GET `/inscripciones/{inscripcion}/credencial` utiliza la inscripción exacta.
 - `CredencialController` genera QR SVG con bacon-qr-code y fondo transparente. En la vista de credencial el QR se amplía visualmente un 30 % sin desplazar el resto; el PDF de lote conserva su plantilla independiente.
-- Vista `resources/views/personas/vercred.blade.php`, parcial `personas/ficha.blade.php`.
+- Vistas individual y por lotes comparten `resources/views/inscripciones/credencial-caras.blade.php` para el anverso y reverso; ficha en `personas/ficha.blade.php`.
 - CSS `public/css/credenciales.css`; JS `public/js/credenciales.js`. Las tarjetas de la vista usan borde negro de 1 px y no muestran sombra, también al ampliarlas.
 - Los valores de nombre, cargo, grado y CI del anverso aumentaron 2 pt respecto
   de su base de 10 px (`calc(10px + 2pt)`). Debajo de la foto se muestra país y
@@ -401,8 +401,7 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
   Hay banderas SVG para Bolivia, Argentina, Chile y Estados Unidos; para países
   nuevos sin bandera incorporada se muestra sólo el nombre. Sin país no se
   muestra este bloque. La ficha pública y el reverso conservan sus tamaños.
-- En impresión individual cada cara mide 62 × 100 mm, en A4 vertical con 8 mm de margen;
-  anverso y reverso se imprimen, ficha se oculta mediante media print.
+- En impresión individual y por lotes cada cara mide 93 × 126 mm, en hoja vertical de 210 × 294 mm con 10 mm de margen y 4 mm entre caras; se imprimen anverso y reverso y la ficha se oculta.
 - La ficha también se usa en la verificación pública. Evitar cambios que rompan
   sus fotos firmadas o hagan depender esa pantalla de la sesión administrativa.
 - GET `/personas/{persona}/credencial` sigue siendo una opción de superadmin.
@@ -413,6 +412,37 @@ con 22 aserciones, incluida la ausencia de nueva pestaña y el control de regres
   `storage/app/private/credencial-tunnel/active.json`; valida el origen HTTP/HTTPS.
 - Las fotos y las imágenes de evento privadas se sirven mediante controladores.
 - Las respuestas de gestión y documentos llevan Cache-Control private, no-store.
+
+### 29/11/2026: unificación de impresión individual y por lotes
+
+La vista individual y la de lotes generan el anverso y el reverso mediante el
+mismo parcial y utilizan la misma regla CSS de impresión: hoja de 210 × 294 mm,
+márgenes de 10 mm y caras de 93 × 126 mm con 4 mm de separación. La URL de CSS
+se versiona mediante SHA-256 en ambas vistas para detectar cambios del archivo.
+La vista previa por lotes conserva sus reglas de pantalla. Esto evita mantener
+estructuras y dimensiones de impresión duplicadas; la diferencia física mostrada
+por el usuario no pudo atribuirse con certeza a una causa concreta, y los cambios
+anteriores documentados no habían sido desplegados. Archivos:
+`resources/views/inscripciones/credencial-caras.blade.php`,
+`resources/views/inscripciones/credenciales-lote.blade.php`,
+`resources/views/personas/vercred.blade.php`, `tests/Feature/CredencialTest.php`
+y `certificado.md`.
+
+Verificaciones: CredencialTest, 11 pruebas y 121 aserciones aprobadas, incluyendo
+comparación de ambas caras y URL del CSS en las vistas reales para una inscripción;
+compilación y limpieza Blade, sintaxis PHP y `git diff --check` correctos. No se
+realizó una impresión física ni una comparación visual del diálogo de impresión.
+No se desplegó al servidor: debe instalarse esta versión y usar igual papel y escala
+para comprobar el resultado físico; el navegador o controlador puede modificarlo.
+
+### 29/11/2026: impresión individual igual a la impresión por lotes
+
+La impresión individual usa la misma hoja vertical de 210 × 294 mm y márgenes
+ de 10 mm que la impresión por lotes. Anverso y reverso miden 93 × 126 mm cada
+uno, separados 4 mm; se omiten los títulos de las caras y la ficha, como en el
+lote. La vista en pantalla no cambia. Archivos: `public/css/credenciales.css` y
+`certificado.md`.
+Verificaciones de esta tarea: Edge sin interfaz generó una página PDF de prueba con la estructura y CSS de la credencial; se comprobó el tamaño de hoja y `git diff --check` correcto. No se usaron datos reales ni se hizo revisión visual o impresión física; el navegador y la impresora pueden modificar el tamaño mediante escala o márgenes. No se desplegó al servidor.
 
 ### 29/11/2026: QR de credencial ampliado
 

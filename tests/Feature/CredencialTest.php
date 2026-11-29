@@ -60,6 +60,28 @@ class CredencialTest extends TestCase
         $this->post($url, ['evento_id' => $first->evento_id, 'inscripciones' => [$first->id, $second->id]])->assertOk();
     }
 
+    public function test_individual_and_batch_use_the_same_printable_faces_and_stylesheet(): void
+    {
+        $first = $this->inscripcion($this->persona());
+        $second = Inscripcion::create(['persona_id' => $this->persona('7654321')->id, 'evento_id' => $first->evento_id, 'cargo' => 'Participante']);
+        $individual = $this->get(route('inscripciones.credencial', $first))->assertOk();
+        $batch = $this->post(route('inscripciones.credenciales-lote'), ['evento_id' => $first->evento_id, 'inscripciones' => [$first->id, $second->id]])->assertOk();
+        $stylesheet = asset('css/credenciales.css').'?v='.hash_file('sha256', public_path('css/credenciales.css'));
+        $individual->assertSee($stylesheet, false);
+        $batch->assertSee($stylesheet, false);
+        $faces = function ($response) {
+            $document = new \DOMDocument;
+            @$document->loadHTML($response->getContent());
+            $xpath = new \DOMXPath($document);
+            $nodes = $xpath->query('(//div[contains(concat(" ", normalize-space(@class), " "), " credential-sheet ")])[1]/section[contains(concat(" ", normalize-space(@class), " "), " credential-side ") and not(contains(concat(" ", normalize-space(@class), " "), " credential-file-section "))]');
+            $result = [];
+            foreach ($nodes as $node) $result[] = $document->saveHTML($node);
+            return $result;
+        };
+        $individualFaces = $faces($individual);
+        $this->assertCount(2, $individualFaces);
+        $this->assertSame($individualFaces, $faces($batch));
+    }
     private function persona(string $documento = '1234567'): Persona
     {
         $grado = Grado::firstOrCreate(['nombre' => 'Dan']);
