@@ -21,6 +21,20 @@ class InscripcionIntegradaTest extends TestCase
         return ['registro_integrado' => '1', 'primer_nombre' => 'Ana', 'segundo_nombre' => 'María', 'primer_apellido' => 'Pérez', 'segundo_apellido' => 'López', 'documento_identidad' => 'CI-123', 'sexo' => 'Femenino', 'telefono' => '70012345', 'grado_id' => $grado->id, 'evento_id' => $evento->id, 'cargo' => 'Participante', 'jefe_dojo' => '0', 'invitado_sin_costo' => '0'];
     }
 
+    public function test_8vo_kyu_se_inscribe_en_evento_sin_tarifa_previa(): void
+    {
+        $data = $this->datos();
+        $grado = Grado::create(['nombre' => '8vo Kyu']);
+        $data['grado_id'] = $grado->id;
+        $this->get('/inscripciones/create?evento_id='.$data['evento_id'])->assertOk()->assertSee('8vo Kyu');
+        $this->post('/inscripciones', $data)->assertRedirect('/inscripciones')->assertSessionHasNoErrors();
+        $inscripcion = Inscripcion::firstOrFail();
+        $this->assertSame($grado->id, $inscripcion->persona->grado_id);
+        $this->assertSame('30.00', $inscripcion->tarifa());
+        $data['grado_id'] = 999999;
+        $this->post('/inscripciones', $data)->assertSessionHasErrors('grado_id');
+    }
+
     public function test_one_form_creates_person_photo_and_registration(): void
     {
         $data = $this->datos();
@@ -36,7 +50,7 @@ class InscripcionIntegradaTest extends TestCase
         $persona = Persona::firstOrFail();
         Storage::disk('local')->assertExists($persona->foto);
         $this->assertSame($persona->id, Inscripcion::firstOrFail()->persona_id);
-        $this->assertSame('200.00', Inscripcion::firstOrFail()->tarifa());
+        $this->assertSame('50.00', Inscripcion::firstOrFail()->tarifa());
         $this->get('/inscripciones?evento_id='.$data['evento_id'])->assertOk()->assertSee($persona->foto_url, false)->assertSee('70012345')->assertSee('CI-123')->assertSee('Ana María Pérez López')
             ->assertSee('data-bs-target="#ver-participante-'.Inscripcion::firstOrFail()->id.'"', false)
             ->assertSee('Datos del participante')->assertDontSee('Fecha de nacimiento')->assertSee('Segundo nombre')

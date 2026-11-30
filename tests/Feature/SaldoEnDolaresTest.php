@@ -94,7 +94,7 @@ class SaldoEnDolaresTest extends AuthenticatedTestCase
         $this->post(route('inscripciones.credenciales-lote'), $datos)->assertOk();
         $this->post(route('inscripciones.credenciales-lote'), $datos + ['pdf' => 1])->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
-    public function test_impresion_se_bloquea_desde_un_dolar_de_saldo(): void
+    public function test_impresion_se_bloquea_con_cualquier_saldo_positivo(): void
     {
         $inscripcion = $this->crearInscripcion();
         $invitado = $this->crearInscripcion();
@@ -105,7 +105,11 @@ class SaldoEnDolaresTest extends AuthenticatedTestCase
         $this->get(route('inscripciones.certificado', $inscripcion))->assertRedirect();
         $this->get(route('inscripciones.credencial', $inscripcion))->assertRedirect();
         $this->post(route('inscripciones.credenciales-lote'), $lote)->assertSessionHasErrors('inscripciones');
-        $pago->update(['monto' => '49.01', 'monto_original' => '49.01']);
+        $pago->update(['monto' => '49.99', 'monto_original' => '49.99']);
+        $this->get(route('inscripciones.certificado', $inscripcion))->assertRedirect();
+        $this->get(route('inscripciones.credencial', $inscripcion))->assertRedirect();
+        $this->post(route('inscripciones.credenciales-lote'), $lote)->assertSessionHasErrors('inscripciones');
+        $pago->update(['monto' => '50', 'monto_original' => '50']);
         $this->get(route('inscripciones.certificado', $inscripcion))->assertOk();
         $this->get(route('inscripciones.credencial', $inscripcion))->assertOk();
         $this->post(route('inscripciones.credenciales-lote'), $lote)->assertOk();

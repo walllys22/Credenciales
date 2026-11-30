@@ -1,6 +1,6 @@
 # Memoria técnica de Credencial
 
-Actualizada: 21 de noviembre de 2026 (America/La_Paz).
+Actualizada: 29 de noviembre de 2026 (America/La_Paz).
 
 ## Actualización obligatoria de esta memoria
 
@@ -12,6 +12,39 @@ cambio, archivos principales, verificaciones y resultados en el historial.
 Si no se ejecutan pruebas, indicar el motivo; no presentar verificaciones
 históricas como nuevas. Mantener explícitas las limitaciones y pendientes reales.
 Una explicación en el chat no reemplaza la actualización de esta memoria.
+
+### 29/11/2026: botón de salida en Grados
+
+El encabezado del catálogo de grados incluye un botón Cerrar a la izquierda de
+Nuevo grado. Vuelve a la página anterior del historial del navegador; si no hay
+historial, el enlace lleva al menú principal. Archivos:
+`resources/views/grados/index.blade.php` y `certificado.md`.
+Verificaciones de esta tarea: compilación de vistas Blade y `git diff --check`
+correctos. No se realizaron pruebas automatizadas adicionales ni revisión visual
+interactiva por tratarse de un ajuste pequeño de navegación; no se desplegó.
+
+### 29/11/2026: inscripción de 8vo Kyu y bloqueo por saldo
+
+El catálogo detallado incluye 8vo Kyu. La inscripción acepta ese grado y aplica
+USD 30 aun cuando un evento anterior no tenga tarifa asociada a él; la vista
+previa muestra el mismo importe. Los demás grados conservan sus reglas de tarifa.
+Los grados inexistentes siguen rechazándose. Para credenciales individuales,
+certificados y lotes, cualquier saldo positivo bloquea la impresión; saldo cero
+y los invitados gratuitos pueden imprimir. La lista oculta las acciones y
+bloquea la selección correspondiente; el servidor vuelve a validar las rutas.
+Esta regla sustituye la eliminación temporal del bloqueo descrita más abajo.
+Archivos principales: app/Models/Grado.php, app/Models/Inscripcion.php,
+app/Http/Controllers/InscripcionController.php, controladores de credenciales y
+certificados, vistas de inscripción, pruebas y certificado.md.
+
+Verificaciones: InscripcionIntegradaTest, SaldoEnDolaresTest y EventoImageTest:
+25 pruebas aprobadas en ejecución conjunta; CatalogoGradosTest: 3 aprobadas,
+106 aserciones tras actualizar expectativas antiguas de moneda y cantidad.
+Se comprobó rechazo de saldo USD 0,01 y aceptación con saldo cero, además de
+inscripción 8vo Kyu sin tarifa previa. No se modificó la base operativa, no se
+verificó el flujo en navegador ni se desplegó al servidor. La tarifa Kyu requiere
+un tipo de cambio válido en el evento. Los grados fuera de la lista detallada
+siguen sin admitirse en el formulario integrado.
 
 ## Alcance y referencia
 
@@ -52,7 +85,7 @@ y el historial con las verificaciones realmente ejecutadas.
 El seeder usa firstOrCreate por username: repetirlo no reinicia contraseñas,
 roles ni estado de cuentas existentes. Si una cuenta inicial conserva su correo
 @credencial.local, el seeder lo actualiza a @credencial.com sin tocar su hash. DatabaseSeeder también lo invoca y
-carga los 18 grados numerados de la lista solicitada. Para cambiar una contraseña existente,
+carga los 19 grados numerados actuales, incluido 8vo Kyu. Para cambiar una contraseña existente,
 usar Usuarios; el campo vacío al editar conserva el hash actual.
 
 ### Permisos y navegación
@@ -122,6 +155,24 @@ superadmin activo; las operaciones críticas usan transacción y bloqueo.
 - `public/js/certificados.js` espera fuentes e imágenes antes de window.print().
 - No se genera un PDF persistido ni se registra entrega al imprimir.
 
+### 29/11/2026: impresión sin restricción por saldo (histórico, sustituido)
+
+Las credenciales individuales, certificados y credenciales por lotes (vista y PDF)
+se pueden imprimir independientemente del saldo pendiente. El listado presenta los
+accesos y permite seleccionar a los inscritos; se mantienen la autenticación, los
+permisos y la validación de pertenencia al evento. El cálculo y registro de pagos
+no cambia. Esta modificación sustituye las restricciones por saldo descritas en
+las dos entradas históricas siguientes. Archivos: `app/Models/Inscripcion.php`,
+`app/Http/Controllers/CertificadoController.php`, `app/Http/Controllers/CredencialController.php`,
+`resources/views/inscripciones/index.blade.php`, `tests/Feature/SaldoEnDolaresTest.php`
+y `certificado.md`.
+
+Verificaciones: pruebas dirigidas de certificados, credenciales y saldo: 21
+aprobadas y 1 fallida (217 aserciones). El fallo corresponde a `CredencialMovilTest`,
+que espera que la ficha no incluya `images/icono.png` aunque se usa como favicon;
+es una discrepancia previa documentada. La prueba nueva cubre saldo pendiente en
+rutas individuales, selección de lote, vista y PDF. `git diff --check` correcto.
+Sin impresión física ni despliegue al servidor.
 ### 29/11/2026: certificado en carta horizontal
 
 Se configuró papel carta horizontal de 279,4 × 215,9 mm con márgenes de 5 mm
@@ -133,7 +184,7 @@ las propiedades de la impresora; CSS no controla esa opción. Los márgenes fís
 y la escala del navegador o controlador pueden modificar el resultado; queda
 pendiente comprobarlo en la impresora y no se ha desplegado al servidor.
 
-### 29/11/2026: umbral de bloqueo de impresión
+### 29/11/2026: umbral de bloqueo de impresión (histórico, sustituido)
 
 Por solicitud del usuario, se permite imprimir con saldo inferior a USD 1 y se
 bloquea desde USD 1 inclusive, usando el saldo calculado sin redondeo. El mismo
@@ -141,7 +192,7 @@ método controla certificado, credenciales individuales y lotes. Archivos:
 `app/Models/Inscripcion.php`, `tests/Feature/SaldoEnDolaresTest.php` y `certificado.md`.
 Verificaciones de esta modificación: 2 pruebas dirigidas aprobadas (25 aserciones), incluidas las fronteras USD 1,00 y USD 0,99; sintaxis PHP y `git diff --check` correctos. Sin despliegue ni impresión física.
 
-### 29/11/2026: impresión sujeta al saldo de la inscripción
+### 29/11/2026: impresión sujeta al saldo de la inscripción (histórico, sustituido)
 
 Certificados y credenciales individuales, así como la vista y el PDF de lotes,
 bloquean saldos pendientes de USD 1 o más en la inscripción del evento. El

@@ -43,7 +43,7 @@ class Inscripcion extends Model
     }
     public function permiteImprimir(): bool
     {
-        return $this->saldoPendiente()->isLessThan('1');
+        return $this->saldoPendiente()->isZero();
     }
     public function evento() { return $this->belongsTo(Evento::class); }
     public function persona() { return $this->belongsTo(Persona::class); }

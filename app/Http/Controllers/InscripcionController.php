@@ -152,7 +152,7 @@ class InscripcionController extends Controller
         if (!$data['invitado_sin_costo'] && $tarifaJefe && (!$evento->tipo_cambio || $evento->tipo_cambio <= 0)) {
             throw ValidationException::withMessages(['jefe_dojo' => 'Configura el tipo de cambio del evento para aplicar la tarifa de Jefe de Dojo de $us 100.']);
         }
-        if (!$data['invitado_sin_costo'] && !$tarifaJefe && !$evento->grados()->where('grados.id', $persona->grado_id)->exists()) {
+        if (!$data['invitado_sin_costo'] && !$tarifaJefe && $persona->grado->nombre !== '8vo Kyu' && !$evento->grados()->where('grados.id', $persona->grado_id)->exists()) {
             throw ValidationException::withMessages(['persona_id' => 'Este evento no tiene una tarifa para el grado de la persona. Configúrala en Evento.']);
         }
         return $data;

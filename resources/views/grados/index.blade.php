@@ -3,6 +3,7 @@
 @section('title', 'Grados')
 @section('subtitle', 'Administra los grados disponibles para las personas y las tarifas de tus eventos.')
 @section('actions')
+    <a href="{{ route('dashboard') }}" id="volver-grados" class="btn btn-close-page btn-project" data-action-style="close" aria-label="Volver a la página anterior" title="Volver a la página anterior"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span class="button-label">Volver</span></a>
     <a href="{{ route('grados.create') }}" class="btn btn-primary btn-project" data-action-style="create" aria-label="Nuevo grado" title="Nuevo grado"><i class="fa-solid fa-plus" aria-hidden="true"></i><span class="button-label">Nuevo grado</span></a>
 @endsection
 
@@ -59,3 +60,13 @@
     <div class="panel-pagination">{{ $grados->links() }}</div>
 </section>
 @endsection
+@push('scripts')
+<script>
+document.getElementById('volver-grados').addEventListener('click', function (event) {
+    if (window.history.length > 1) {
+        event.preventDefault();
+        window.history.back();
+    }
+});
+</script>
+@endpush

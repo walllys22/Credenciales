@@ -60,7 +60,7 @@
 </form>
 @endsection
 @push('scripts')
-@php($tarifas = $eventos->mapWithKeys(fn ($evento) => [$evento->id => $evento->grados->mapWithKeys(fn ($grado) => [$grado->id => $grado->pivot->costo_usd])]))
+@php($tarifas = $eventos->mapWithKeys(fn ($evento) => [$evento->id => $grados->where('nombre', '8vo Kyu')->mapWithKeys(fn ($grado) => [$grado->id => $grado->costoBaseUsd()])->union($evento->grados->mapWithKeys(fn ($grado) => [$grado->id => $grado->pivot->costo_usd]))]))
 @php($tarifasJefe = $eventos->mapWithKeys(fn ($evento) => [$evento->id => '100.00']))
 <script>
 document.addEventListener('DOMContentLoaded', () => {
