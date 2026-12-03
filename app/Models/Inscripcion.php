@@ -43,7 +43,11 @@ class Inscripcion extends Model
     }
     public function permiteImprimir(): bool
     {
-        return $this->saldoPendiente()->isZero();
+        $saldo = $this->saldoPendiente();
+        if (!$saldo->toScale(2, RoundingMode::HalfUp)->isZero()) return false;
+
+        $tipo = $this->evento->tipo_cambio;
+        return !$tipo || $tipo <= 0 || $saldo->multipliedBy((string) $tipo)->toScale(2, RoundingMode::HalfUp)->isZero();
     }
     public function evento() { return $this->belongsTo(Evento::class); }
     public function persona() { return $this->belongsTo(Persona::class); }

@@ -1,6 +1,24 @@
 # Memoria técnica de Credencial
 
-Actualizada: 29 de noviembre de 2026 (America/La_Paz).
+Actualizada: 2 de diciembre de 2026 (America/La_Paz).
+
+### 02/12/2026: impresión y residuos de conversión
+
+La autorización de impresión redondea el saldo a dos decimales en USD y,
+cuando hay tipo de cambio positivo, también en Bs. Permite imprimir si ambos
+importes mostrados son cero, evitando bloqueos por residuos de conversión de
+pagos; una deuda visible en cualquiera de las monedas sigue bloqueando la
+credencial, el certificado y el lote. El cálculo interno de saldos no cambia.
+Esta regla precisa la referencia anterior a cualquier saldo positivo.
+Archivos: `app/Models/Inscripcion.php`, `tests/Feature/SaldoEnDolaresTest.php`
+y `certificado.md`.
+
+Verificaciones: `SaldoEnDolaresTest`, 8 pruebas aprobadas y 81 aserciones,
+incluye seis pagos de Bs 100 y una deuda de Bs 0,01; `git diff --check`
+correcto. La primera ejecución detectó que la prueba nueva necesitaba dos
+inscritos para el lote; se corrigió el fixture y se repitió satisfactoriamente.
+No se modificaron datos operativos ni se desplegó; queda pendiente comprobar
+el caso real en el entorno donde se muestra la captura y la impresión física.
 
 ## Actualización obligatoria de esta memoria
 

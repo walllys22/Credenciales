@@ -94,6 +94,27 @@ class SaldoEnDolaresTest extends AuthenticatedTestCase
         $this->post(route('inscripciones.credenciales-lote'), $datos)->assertOk();
         $this->post(route('inscripciones.credenciales-lote'), $datos + ['pdf' => 1])->assertOk()->assertHeader('Content-Type', 'application/pdf');
     }
+    public function test_impresion_ignora_residuo_de_conversion_pero_bloquea_deuda_visible(): void
+    {
+        $inscripcion = $this->crearInscripcion();
+        for ($i = 0; $i < 6; $i++) {
+            $inscripcion->pagos()->create(['moneda' => 'BOB', 'monto' => '100', 'fecha' => '2026-01-01']);
+        }
+        $persona = Persona::create(['primer_nombre' => 'Ana', 'primer_apellido' => 'Invitada', 'sexo' => 'Femenino', 'grado_id' => $inscripcion->persona->grado_id]);
+        $invitada = Inscripcion::create(['persona_id' => $persona->id, 'evento_id' => $inscripcion->evento_id, 'cargo' => 'Invitado', 'invitado_sin_costo' => true]);
+        $lote = ['evento_id' => $inscripcion->evento_id, 'inscripciones' => [$inscripcion->id, $invitada->id]];
+        $this->get(route('inscripciones.index', ['evento_id' => $inscripcion->evento_id]))
+            ->assertSee('$us 0,00 / Bs 0,00')->assertDontSee('Impresión bloqueada: saldo pendiente');
+        $this->get(route('inscripciones.certificado', $inscripcion))->assertOk();
+        $this->get(route('inscripciones.credencial', $inscripcion))->assertOk();
+        $this->post(route('inscripciones.credenciales-lote'), $lote)->assertOk();
+        $inscripcion->pagos()->first()->update(['monto' => '99.99']);
+        $this->get(route('inscripciones.index', ['evento_id' => $inscripcion->evento_id]))
+            ->assertSee('Bs 0,01')->assertSee('Impresión bloqueada: saldo pendiente');
+        $this->get(route('inscripciones.certificado', $inscripcion))->assertRedirect();
+        $this->get(route('inscripciones.credencial', $inscripcion))->assertRedirect();
+        $this->post(route('inscripciones.credenciales-lote'), $lote)->assertSessionHasErrors('inscripciones');
+    }
     public function test_impresion_se_bloquea_con_cualquier_saldo_positivo(): void
     {
         $inscripcion = $this->crearInscripcion();
